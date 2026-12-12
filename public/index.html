@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11152f">
+  <title>NOVA — Health Assistant</title>
+  <style>
+    :root {
+      --bg:#f5f5fb; --surface:#fff; --text:#20233b; --muted:#777b91;
+      --primary:#7771df; --primary2:#a49df4; --soft:#eeedff; --line:#e7e7f0;
+      --shadow:0 8px 28px rgba(33,35,75,.08); --danger:#d95c72;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body[data-theme="default"]{--bg:#11152f;--surface:#1d2345;--text:#f6f5ff;--muted:#b5b8d1;--primary:#9b94ff;--primary2:#c2bdff;--soft:#30345f;--line:#353a60;--shadow:0 8px 28px rgba(0,0,0,.18)}
+    body[data-theme="woman"]{--bg:#fff5f8;--surface:#fff;--text:#382b39;--muted:#927e8d;--primary:#dc83a8;--primary2:#f2b5cc;--soft:#ffedf4;--line:#f3dce6}
+    body[data-theme="man"]{--bg:#f1f7ff;--surface:#fff;--text:#243449;--muted:#788ba2;--primary:#568fd0;--primary2:#9dc4ee;--soft:#e7f2ff;--line:#dce9f7}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:900px;margin:0 auto;min-height:100vh;padding-bottom:92px}
+    header{padding:22px 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:43px;height:43px;border-radius:15px;background:linear-gradient(135deg,var(--primary),var(--primary2));display:grid;place-items:center;color:white;font-weight:800;font-size:21px;box-shadow:var(--shadow)}
+    h1{font-size:23px;margin:0;letter-spacing:.4px}
+    .subtitle{font-size:12px;color:var(--muted);margin-top:3px}
+    .header-actions{display:flex;gap:8px;align-items:center}
+    .icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:9px 11px}
+    main{padding:0 16px}
+    .welcome{margin:10px 0 18px;padding:22px;border-radius:23px;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;box-shadow:var(--shadow)}
+    .welcome h2{font-size:22px;margin:0 0 7px}.welcome p{margin:0;opacity:.92;font-size:14px;line-height:1.45}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}
+    .section-title h2{font-size:18px;margin:0}
+    .muted{color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .tile,.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:var(--shadow)}
+    .tile{min-height:112px;text-align:left;color:var(--text);display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
+    .tile .emoji{font-size:25px}.tile strong{font-size:14px}.tile small{color:var(--muted);font-size:11px;line-height:1.35}
+    .card{margin-bottom:12px}
+    .card h3{margin:0 0 9px;font-size:16px}
+    .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    .field{margin:10px 0}
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:12px;outline:none}
+    textarea{min-height:90px;resize:vertical}
+    input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+    .btn{border:0;border-radius:12px;background:var(--primary);color:#fff;padding:11px 15px;font-weight:650}
+    .btn.secondary{background:var(--soft);color:var(--text);border:1px solid var(--line)}
+    .btn.danger{background:#fff0f2;color:var(--danger)}
+    .btn.full{width:100%}
+    .list-item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .list-item:last-child{border-bottom:0}
+    .list-item strong{font-size:14px}.list-item small{display:block;color:var(--muted);margin-top:4px}
+    .empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+    .notice{padding:12px 13px;border-radius:13px;background:var(--soft);color:var(--muted);font-size:12px;line-height:1.5;margin:10px 0}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+    .nav-inner{width:min(900px,100%);display:flex;justify-content:space-around;gap:3px}
+    .nav button{flex:1;border:0;background:transparent;color:var(--muted);font-size:10px;padding:7px 2px;border-radius:12px}
+    .nav button span{display:block;font-size:19px;margin-bottom:3px}
+    .nav button.active{background:var(--soft);color:var(--primary);font-weight:700}
+    .page{display:none}.page.active{display:block}
+    .pill{display:inline-block;background:var(--soft);color:var(--primary);padding:5px 9px;border-radius:30px;font-size:11px}
+    .modal-backdrop{position:fixed;inset:0;background:#080b1b99;display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+    .modal-backdrop.show{display:flex}.modal{width:min(460px,100%);background:var(--surface);color:var(--text);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+    .choice{display:flex;gap:9px;margin:10px 0}.choice button{flex:1;padding:13px 8px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:13px}
+    .choice button.selected{border:2px solid var(--primary);background:var(--soft)}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    a{color:var(--primary);text-decoration:none}
+    @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.welcome{padding:28px}.welcome h2{font-size:27px}}
+  </style>
+</head>
+<body data-theme="default">
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">N</div><div><h1>NOVA</h1><div class="subtitle" data-i18n="tagline">Твой помощник по заботе о здоровье</div></div></div>
+    <div class="header-actions">
+      <select id="language" aria-label="Language" class="icon-btn" style="width:auto;padding:8px">
+        <option value="ru">RU</option><option value="en">EN</option><option value="uz">UZ</option>
+      </select>
+      <button class="icon-btn" onclick="openPage('profile')" aria-label="Profile">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="page active">
+      <div class="welcome">
+        <div class="pill" style="background:#ffffff33;color:white" data-i18n="welcomePill">NOVA • HEALTH</div>
+        <h2 data-i18n="hello">Забота о себе — проще</h2>
+        <p data-i18n="welcomeText">Сохраняй заметки, планируй визиты и находи полезную информацию о здоровье.</p>
+      </div>
+      <div class="section-title"><h2 data-i18n="services">Сервисы NOVA</h2><span class="muted" data-i18n="quickAccess">Быстрый доступ</span></div>
+      <div class="grid">
+        <button class="tile" onclick="openPage('appointments')"><span class="emoji">🩺</span><strong data-i18n="appointments">Запись к врачу</strong><small data-i18n="appointmentsSub">Сохрани запрос на приём</small></button>
+        <button class="tile" onclick="openPage('medicines')"><span class="emoji">💊</span><strong data-i18n="medicines">Лекарства</strong><small data-i18n="medicinesSub">Личные напоминания</small></button>
+        <button class="tile" onclick="openPage('diary')"><span class="emoji">📔</span><strong data-i18n="diary">Дневник</strong><small data-i18n="diarySub">Записи о самочувствии</small></button>
+        <button class="tile" onclick="openPage('doctors')"><span class="emoji">🔎</span><strong data-i18n="doctors">Поиск врачей</strong><small data-i18n="doctorsSub">Выбери специальность</small></button>
+        <button class="tile" onclick="openPage('clinics')"><span class="emoji">🏥</span><strong data-i18n="clinics">Клиники рядом</strong><small data-i18n="clinicsSub">Поиск по Ташкенту</small></button>
+        <button class="tile" onclick="openPage('pets')"><span class="emoji">🐾</span><strong data-i18n="pets">Питомцы</strong><small data-i18n="petsSub">Профили и ветклиники</small></button>
+        <button class="tile" onclick="openPage('checkups')"><span class="emoji">📅</span><strong data-i18n="checkups">Профилактика</strong><small data-i18n="checkupsSub">Планы осмотров</small></button>
+        <button class="tile" onclick="openPage('assistant')"><span class="emoji">🤖</span><strong data-i18n="assistant">AI-помощник</strong><small data-i18n="assistantSub">Общие вопросы о здоровье</small></button>
+        <button class="tile" id="cycleTile" onclick="openPage('cycle')" style="display:none"><span class="emoji">🌸</span><strong data-i18n="cycle">Календарь цикла</strong><small data-i18n="cycleSub">Личные заметки и даты</small></button>
+      </div>
+      <div class="notice" data-i18n="privacyNote">Данные этой демоверсии сохраняются только в браузере на этом устройстве. Не используй общий или чужой гаджет для личных записей.</div>
+    </section>
+
+    <section id="appointments" class="page">
+      <div class="section-title"><h2 data-i18n="appointments">Запись к врачу</h2></div>
+      <div class="card">
+        <h3 data-i18n="newRequest">Новый запрос</h3>
+        <div class="field"><label data-i18n="specialty">Специальность</label><select id="apptSpecialty"><option>Терапевт</option><option>Педиатр</option><option>Стоматолог</option><option>Дерматолог</option><option>Офтальмолог</option><option>Другой специалист</option></select></div>
+        <div class="field"><label data-i18n="preferredDate">Желаемая дата</label><input id="apptDate" type="date"></div>
+        <div class="field"><label data-i18n="comment">Комментарий (необязательно)</label><textarea id="apptComment" placeholder="..."></textarea></div>
+        <button class="btn full" onclick="saveAppointment()" data-i18n="saveRequest">Сохранить запрос</button>
+        <div class="notice" data-i18n="bookingNote">Это пока только личная заметка. Запрос не отправляется в клинику и не подтверждает запись.</div>
+      </div>
+      <div class="card"><h3 data-i18n="savedRequests">Сохранённые запросы</h3><div id="appointmentsList"></div></div>
+    </section>
+
+    <section id="medicines" class="page">
+      <div class="section-title"><h2 data-i18n="medicines">Лекарства</h2></div>
+      <div class="card">
+        <h3 data-i18n="addReminder">Добавить напоминание</h3>
+        <div class="field"><label data-i18n="medicineName">Название из назначения врача</label><input id="medName" maxlength="60" placeholder="..."></div>
+        <div class="field"><label data-i18n="reminderTime">Время напоминания</label><input id="medTime" type="time"></div>
+        <div class="field"><label data-i18n="reminderNote">Заметка (необязательно)</label><input id="medNote" maxlength="100" placeholder="..."></div>
+        <button class="btn full" onclick="saveMedicine()" data-i18n="add">Добавить</button>
+        <div class="notice" data-i18n="medicineSafety">NOVA не назначает лекарства и не подбирает дозировки. Добавляй только то, что назначил врач, вместе со взрослым, которому доверяешь. Напоминания здесь не работают в фоне.</div>
+      </div>
+      <div class="card"><h3 data-i18n="myReminders">Мои напоминания</h3><div id="medicinesList"></div></div>
+    </section>
+
+    <section id="diary" class="page">
+      <div class="section-title"><h2 data-i18n="diary">Дневник самочувствия</h2></div>
+      <div class="card">
+        <div class="field"><label data-i18n="date">Дата</label><input id="diaryDate" type="date"></div>
+        <div class="field"><label data-i18n="mood">Как ты себя чувствуешь?</label><select id="diaryMood"><option>😊 Хорошо</option><option>😐 Обычно</option><option>😟 Не очень</option><option>😴 Устал(а)</option></select></div>
+        <div class="field"><label data-i18n="diaryNote">Заметка</label><textarea id="diaryText" maxlength="1000" placeholder="..."></textarea></div>
+        <button class="btn full" onclick="saveDiary()" data-i18n="save">Сохранить</button>
+      </div>
+      <div class="card"><h3 data-i18n="entries">Мои записи</h3><div id="diaryList"></div></div>
+    </section>
+
+    <section id="doctors" class="page">
+      <div class="section-title"><h2 data-i18n="doctors">Поиск врачей</h2></div>
+      <div class="card">
+        <div class="field"><label data-i18n="chooseSpecialty">Выбери специальность</label><select id="doctorSpecialty"><option>Терапевт</option><option>Педиатр</option><option>Стоматолог</option><option>Дерматолог</option><option>Офтальмолог</option><option>Кардиолог</option><option>Невролог</option><option>Гинеколог</option><option>Уролог</option></select></div>
+        <button class="btn full" onclick="searchDoctors()" data-i18n="search">Искать</button>
+      </div>
+      <div class="notice" data-i18n="searchNote">Откроется внешний поиск. Проверяй квалификацию специалиста и клинику вместе со взрослым, которому доверяешь.</div>
+    </section>
+
+    <section id="clinics" class="page">
+      <div class="section-title"><h2 data-i18n="clinics">Клиники в Ташкенте</h2></div>
+      <div class="card">
+        <p class="muted" data-i18n="clinicText">Открой карту и посмотри клиники в Ташкенте. NOVA пока не хранит проверенный каталог клиник.</p>
+        <button class="btn full" onclick="openMaps('медицинские клиники Ташкент')" data-i18n="findClinics">Найти клиники на карте</button>
+      </div>
+    </section>
+
+    <section id="pets" class="page">
+      <div class="section-title"><h2 data-i18n="pets">Питомцы</h2></div>
+      <div class="card">
+        <h3 data-i18n="addPet">Добавить питомца</h3>
+        <div class="field"><label data-i18n="petName">Кличка</label><input id="petName" maxlength="40"></div>
+        <div class="field"><label data-i18n="petType">Вид питомца</label><select id="petType"><option>Кошка</option><option>Собака</option><option>Другое</option></select></div>
+        <div class="field"><label data-i18n="petInfo">Заметка (необязательно)</label><input id="petInfo" maxlength="100"></div>
+        <button class="btn full" onclick="savePet()" data-i18n="add">Добавить</button>
+      </div>
+      <div class="card"><h3 data-i18n="myPets">Мои питомцы</h3><div id="petsList"></div><button class="btn secondary full" onclick="openMaps('ветеринарная клиника Ташкент')" data-i18n="findVets">Найти ветклиники</button></div>
+    </section>
+
+    <section id="checkups" class="page">
+      <div class="section-title"><h2 data-i18n="checkups">Профилактические осмотры</h2></div>
+      <div class="card">
+        <h3 data-i18n="addCheckup">Добавить напоминание</h3>
+        <div class="field"><label data-i18n="checkupName">Название осмотра</label><input id="checkName" maxlength="70" placeholder="Например, плановый осмотр"></div>
+        <div class="field"><label data-i18n="date">Дата</label><input id="checkDate" type="date"></div>
+        <button class="btn full" onclick="saveCheckup()" data-i18n="save">Сохранить</button>
+      </div>
+      <div class="card"><h3 data-i18n="myPlans">Мои планы</h3><div id="checkupsList"></div></div>
+    </section>
+
+    <section id="assistant" class="page">
+      <div class="section-title"><h2 data-i18n="assistant">AI-помощник NOVA</h2></div>
+      <div class="card">
+        <div style="font-size:32px">🤖</div>
+        <h3 data-i18n="assistantTitle">Помощник по общей информации</h3>
+        <p class="muted" data-i18n="assistantInfo">В этой версии AI ещё не подключён. Здесь можно подготовить вопросы врачу или открыть справочный поиск.</p>
+        <div class="field"><label data-i18n="question">Что хочешь узнать?</label><textarea id="aiQuestion" placeholder="Например: что означает термин ...?"></textarea></div>
+        <button class="btn full" onclick="prepareQuestion()" data-i18n="prepare">Подготовить вопрос для врача</button>
+        <div id="aiResult" class="notice" style="display:none"></div>
+        <div class="notice" data-i18n="aiSafety">NOVA не ставит диагнозы, не назначает лечение и не заменяет врача. Если тебе резко стало плохо, сразу обратись к взрослому рядом и за медицинской помощью.</div>
+      </div>
+    </section>
+
+    <section id="cycle" class="page">
+      <div class="section-title"><h2 data-i18n="cycle">Календарь цикла</h2></div>
+      <div class="card">
+        <h3 data-i18n="cycleAdd">Личная отметка</h3>
+        <div class="field"><label data-i18n="periodStart">Первый день последней менструации</label><input id="periodDate" type="date"></div>
+        <div class="field"><label data-i18n="cycleLength">Обычная продолжительность цикла (дни, примерно)</label><input id="cycleLength" type="number" min="20" max="45" value="28"></div>
+        <button class="btn full" onclick="saveCycle()" data-i18n="save">Сохранить</button>
+        <div id="cycleResult" class="notice"></div>
+        <div class="notice" data-i18n="cycleSafety">Расчёт приблизительный и может сильно отличаться, особенно в подростковом возрасте. Это не медицинский прогноз и не способ планирования беременности. Записи хранятся только на этом устройстве.</div>
+      </div>
+    </section>
+
+    <section id="profile" class="page">
+      <div class="section-title"><h2 data-i18n="profile">Профиль и настройки</h2></div>
+      <div class="card">
+        <h3 data-i18n="theme">Тема оформления</h3>
+        <div class="choice">
+          <button onclick="setTheme('default')" id="themeDefault">🌙 <span data-i18n="darkLavender">Тёмная</span></button>
+          <button onclick="setTheme('woman')" id="themeWoman">🌸 <span data-i18n="pink">Розовая</span></button>
+          <button onclick="setTheme('man')" id="themeMan">💙 <span data-i18n="blue">Голубая</span></button>
+        </div>
+        <div class="field"><label data-i18n="profileType">Профиль</label><select id="profileType" onchange="changeProfile(this.value)"><option value="none" data-i18n="notSelected">Не выбран</option><option value="woman" data-i18n="woman">Женский</option><option value="man" data-i18n="man">Мужской</option></select></div>
+        <div class="notice" data-i18n="localOnly">Все данные демоверсии хранятся в локальном хранилище браузера. При очистке данных браузера записи могут исчезнуть. Не сохраняй здесь информацию, которой не хочешь делиться.</div>
+        <button class="btn danger full" onclick="clearAll()" data-i18n="clearData">Удалить все локальные данные NOVA</button>
+      </div>
+      <div class="card"><h3>NOVA</h3><p class="muted">Demo version 1.0 • Telegram Mini App frontend</p></div>
+    </section>
+  </main>
+</div>
+
+<nav class="nav"><div class="nav-inner">
+  <button class="active" data-page="home" onclick="openPage('home')"><span>🏠</span><i data-i18n="home">Главная</i></button>
+  <button data-page="appointments" onclick="openPage('appointments')"><span>🩺</span><i data-i18n="appointmentsShort">Врач</i></button>
+  <button data-page="diary" onclick="openPage('diary')"><span>📔</span><i data-i18n="diaryShort">Дневник</i></button>
+  <button data-page="assistant" onclick="openPage('assistant')"><span>🤖</span><i data-i18n="aiShort">AI</i></button>
+  <button data-page="profile" onclick="openPage('profile')"><span>⚙️</span><i data-i18n="profileShort">Профиль</i></button>
+</div></nav>
+
+<div class="modal-backdrop" id="welcomeModal">
+  <div class="modal">
+    <div class="logo" style="margin-bottom:14px">N</div>
+    <h2 data-i18n="setupTitle">Добро пожаловать в NOVA</h2>
+    <p class="muted" data-i18n="setupText">Выбери оформление. Это настройка внешнего вида, а не медицинская информация.</p>
+    <div class="choice">
+      <button onclick="chooseProfile('none',this)">🌙 <span data-i18n="notSelected">Не выбран</span></button>
+      <button onclick="chooseProfile('woman',this)">🌸 <span data-i18n="woman">Женский</span></button>
+      <button onclick="chooseProfile('man',this)">💙 <span data-i18n="man">Мужской</span></button>
+    </div>
+    <button class="btn full" onclick="closeWelcome()" data-i18n="continue">Продолжить</button>
+  </div>
+</div>
+
+<script>
+const translations = {
+ ru:{
+  tagline:"Твой помощник по заботе о здоровье",welcomePill:"NOVA • HEALTH",hello:"Забота о себе — проще",welcomeText:"Сохраняй заметки, планируй визиты и находи полезную информацию о здоровье.",services:"Сервисы NOVA",quickAccess:"Быстрый доступ",appointments:"Запись к врачу",appointmentsSub:"Сохрани запрос на приём",medicines:"Лекарства",medicinesSub:"Личные напоминания",diary:"Дневник самочувствия",diarySub:"Записи о самочувствии",doctors:"Поиск врачей",doctorsSub:"Выбери специальность",clinics:"Клиники рядом",clinicsSub:"Поиск по Ташкенту",pets:"Питомцы",petsSub:"Профили и ветклиники",checkups:"Профилактика",checkupsSub:"Планы осмотров",assistant:"AI-помощник",assistantSub:"Общие вопросы о здоровье",cycle:"Календарь цикла",cycleSub:"Личные заметки и даты",privacyNote:"Данные этой демоверсии сохраняются только в браузере на этом устройстве. Не используй общий или чужой гаджет для личных записей.",newRequest:"Новый запрос",specialty:"Специальность",preferredDate:"Желаемая дата",comment:"Комментарий (необязательно)",saveRequest:"Сохранить запрос",bookingNote:"Это пока только личная заметка. Запрос не отправляется в клинику и не подтверждает запись.",savedRequests:"Сохранённые запросы",addReminder:"Добавить напоминание",medicineName:"Название из назначения врача",reminderTime:"Время напоминания",reminderNote:"Заметка (необязательно)",add:"Добавить",medicineSafety:"NOVA не назначает лекарства и не подбирает дозировки. Добавляй только то, что назначил врач, вместе со взрослым, которому доверяешь. Напоминания здесь не работают в фоне.",myReminders:"Мои напоминания",date:"Дата",mood:"Как ты себя чувствуешь?",diaryNote:"Заметка",save:"Сохранить",entries:"Мои записи",chooseSpecialty:"Выбери специальность",search:"Искать",searchNote:"Откроется внешний поиск. Проверяй квалификацию специалиста и клинику вместе со взрослым, которому доверяешь.",clinicText:"Открой карту и посмотри клиники в Ташкенте. NOVA пока не хранит проверенный каталог клиник.",findClinics:"Найти клиники на карте",addPet:"Добавить питомца",petName:"Кличка",petType:"Вид питомца",petInfo:"Заметка (необязательно)",myPets:"Мои питомцы",findVets:"Найти ветклиники",addCheckup:"Добавить напоминание",checkupName:"Название осмотра",myPlans:"Мои планы",assistantTitle:"Помощник по общей информации",assistantInfo:"В этой версии AI ещё не подключён. Здесь можно подготовить вопросы врачу или открыть справочный поиск.",question:"Что хочешь узнать?",prepare:"Подготовить вопрос для врача",aiSafety:"NOVA не ставит диагнозы, не назначает лечение и не заменяет врача. Если тебе резко стало плохо, сразу обратись к взрослому рядом и за медицинской помощью.",cycleAdd:"Личная отметка",periodStart:"Первый день последней менструации",cycleLength:"Обычная продолжительность цикла (дни, примерно)",cycleSafety:"Расчёт приблизительный и может сильно отличаться, особенно в подростковом возрасте. Это не медицинский прогноз и не способ планирования беременности. Записи хранятся только на этом устройстве.",profile:"Профиль и настройки",theme:"Тема оформления",darkLavender:"Тёмная",pink:"Розовая",blue:"Голубая",profileType:"Профиль",notSelected:"Не выбран",woman:"Женский",man:"Мужской",localOnly:"Все данные демоверсии хранятся в локальном хранилище браузера. При очистке данных браузера записи могут исчезнуть. Не сохраняй здесь информацию, которой не хочешь делиться.",clearData:"Удалить все локальные данные NOVA",home:"Главная",appointmentsShort:"Врач",diaryShort:"Дневник",aiShort:"AI",profileShort:"Профиль",setupTitle:"Добро пожаловать в NOVA",setupText:"Выбери оформление. Это настройка внешнего вида, а не медицинская информация.",continue:"Продолжить",none:"Нет записей",deleted:"Удалить",saved:"Сохранено",nextApprox:"Ориентировочная следующая дата",questionCopied:"Вопрос подготовлен. Скопируй его и обсуди со взрослым или врачом.",confirmClear:"Удалить все данные NOVA с этого устройства?"
+ },
+ en:{
+  tagline:"Your health and wellbeing companion",welcomePill:"NOVA • HEALTH",hello:"Taking care of yourself, made easier",welcomeText:"Keep notes, plan visits and find helpful general health information.",services:"NOVA services",quickAccess:"Quick access",appointments:"Doctor appointment",appointmentsSub:"Save an appointment request",medicines:"Medicines",medicinesSub:"Personal reminders",diary:"Wellbeing diary",diarySub:"Notes about how you feel",doctors:"Find a doctor",doctorsSub:"Choose a specialty",clinics:"Nearby clinics",clinicsSub:"Search in Tashkent",pets:"Pets",petsSub:"Pet profiles and vets",checkups:"Preventive care",checkupsSub:"Checkup plans",assistant:"AI assistant",assistantSub:"General health questions",cycle:"Cycle calendar",cycleSub:"Private notes and dates",privacyNote:"Demo data is stored only in this browser on this device. Avoid entering private notes on a shared device.",newRequest:"New request",specialty:"Specialty",preferredDate:"Preferred date",comment:"Comment (optional)",saveRequest:"Save request",bookingNote:"This is a personal note only. It is not sent to a clinic and does not confirm an appointment.",savedRequests:"Saved requests",addReminder:"Add a reminder",medicineName:"Name as prescribed by a doctor",reminderTime:"Reminder time",reminderNote:"Note (optional)",add:"Add",medicineSafety:"NOVA does not prescribe medicines or doses. Add only what a doctor has prescribed, with help from a trusted adult. Reminders do not run in the background.",myReminders:"My reminders",date:"Date",mood:"How are you feeling?",diaryNote:"Note",save:"Save",entries:"My entries",chooseSpecialty:"Choose a specialty",search:"Search",searchNote:"An external search will open. Check the clinician's qualifications and clinic with a trusted adult.",clinicText:"Open the map to view clinics in Tashkent. NOVA does not yet have a verified clinic directory.",findClinics:"Find clinics on map",addPet:"Add a pet",petName:"Pet's name",petType:"Pet type",petInfo:"Note (optional)",myPets:"My pets",findVets:"Find veterinary clinics",addCheckup:"Add a reminder",checkupName:"Checkup name",myPlans:"My plans",assistantTitle:"General information helper",assistantInfo:"AI is not connected in this version. You can prepare questions for a doctor or search for general information.",question:"What would you like to ask?",prepare:"Prepare a question for a doctor",aiSafety:"NOVA does not diagnose, prescribe treatment or replace a doctor. If you suddenly feel very unwell, tell a nearby trusted adult and seek medical help.",cycleAdd:"Personal entry",periodStart:"First day of the last period",cycleLength:"Usual cycle length (approximate days)",cycleSafety:"This estimate is approximate and can vary, especially during adolescence. It is not a medical prediction or a way to plan pregnancy. Entries are stored only on this device.",profile:"Profile and settings",theme:"Appearance",darkLavender:"Dark",pink:"Pink",blue:"Blue",profileType:"Profile",notSelected:"Not selected",woman:"Woman",man:"Man",localOnly:"Demo data is stored in this browser only. Clearing browser data may remove entries. Do not save anything you do not want others to see.",clearData:"Delete all NOVA local data",home:"Home",appointmentsShort:"Doctor",diaryShort:"Diary",aiShort:"AI",profileShort:"Profile",setupTitle:"Welcome to NOVA",setupText:"Choose a theme. This changes appearance only, not medical settings.",continue:"Continue",none:"No entries yet",deleted:"Delete",saved:"Saved",nextApprox:"Approximate next date",questionCopied:"Question prepared. Copy it and discuss it with a trusted adult or doctor.",confirmClear:"Delete all NOVA data from this device?"
+ },
+ uz:{
+  tagline:"Sog‘lig‘ingiz haqida qayg‘urish yordamchisi",welcomePill:"NOVA • HEALTH",hello:"O‘zingizga g‘amxo‘rlik qilish osonroq",welcomeText:"Eslatmalar yozing, tashriflarni rejalashtiring va sog‘liq haqida umumiy ma’lumot toping.",services:"NOVA xizmatlari",quickAccess:"Tezkor kirish",appointments:"Shifokor qabuli",appointmentsSub:"Qabul so‘rovini saqlash",medicines:"Dorilar",medicinesSub:"Shaxsiy eslatmalar",diary:"Holat kundaligi",diarySub:"O‘zingizni qanday his qilayotganingiz",doctors:"Shifokor qidirish",doctorsSub:"Mutaxassislikni tanlang",clinics:"Yaqin klinikalar",clinicsSub:"Toshkent bo‘yicha qidirish",pets:"Uy hayvonlari",petsSub:"Hayvon profili va vetklinika",checkups:"Profilaktika",checkupsSub:"Ko‘rik rejalari",assistant:"AI yordamchi",assistantSub:"Sog‘liq haqida umumiy savollar",cycle:"Sikl taqvimi",cycleSub:"Shaxsiy qaydlar va sanalar",privacyNote:"Demo ma’lumotlari faqat ushbu qurilmadagi brauzerda saqlanadi. Umumiy qurilmada shaxsiy yozuvlar qoldirmang.",newRequest:"Yangi so‘rov",specialty:"Mutaxassislik",preferredDate:"Istalgan sana",comment:"Izoh (ixtiyoriy)",saveRequest:"So‘rovni saqlash",bookingNote:"Bu faqat shaxsiy qayd. So‘rov klinikaga yuborilmaydi va qabulni tasdiqlamaydi.",savedRequests:"Saqlangan so‘rovlar",addReminder:"Eslatma qo‘shish",medicineName:"Shifokor yozgan dori nomi",reminderTime:"Eslatma vaqti",reminderNote:"Izoh (ixtiyoriy)",add:"Qo‘shish",medicineSafety:"NOVA dori yoki dozani belgilamaydi. Faqat shifokor tavsiya qilgan dorini ishonchli kattalar yordamida kiriting. Eslatmalar fon rejimida ishlamaydi.",myReminders:"Eslatmalarim",date:"Sana",mood:"O‘zingizni qanday his qilyapsiz?",diaryNote:"Izoh",save:"Saqlash",entries:"Yozuvlarim",chooseSpecialty:"Mutaxassislikni tanlang",search:"Qidirish",searchNote:"Tashqi qidiruv ochiladi. Shifokor malakasi va klinikani ishonchli kattalar bilan tekshiring.",clinicText:"Toshkentdagi klinikalarni xaritada ko‘ring. NOVA’da hozircha tekshirilgan klinikalar katalogi yo‘q.",findClinics:"Xaritadan klinika topish",addPet:"Uy hayvonini qo‘shish",petName:"Ismi",petType:"Hayvon turi",petInfo:"Izoh (ixtiyoriy)",myPets:"Uy hayvonlarim",findVets:"Veterinariya klinikalarini topish",addCheckup:"Eslatma qo‘shish",checkupName:"Ko‘rik nomi",myPlans:"Rejalarim",assistantTitle:"Umumiy ma’lumot yordamchisi",assistantInfo:"Bu versiyada AI ulanmagan. Shifokor uchun savollar tayyorlashingiz yoki umumiy ma’lumot qidirishingiz mumkin.",question:"Nimani bilmoqchisiz?",prepare:"Shifokor uchun savol tayyorlash",aiSafety:"NOVA tashxis qo‘ymaydi, davolash belgilamaydi va shifokor o‘rnini bosmaydi. O‘zingizni birdan juda yomon his qilsangiz, yaqin ishonchli kattaga ayting va tibbiy yordam so‘rang.",cycleAdd:"Shaxsiy qayd",periodStart:"Oxirgi hayzning birinchi kuni",cycleLength:"Odatdagi sikl davomiyligi (taxminiy kun)",cycleSafety:"Hisob taxminiy va ayniqsa o‘smirlik davrida o‘zgarishi mumkin. Bu tibbiy prognoz yoki homiladorlikni rejalash usuli emas. Qaydlar faqat shu qurilmada saqlanadi.",profile:"Profil va sozlamalar",theme:"Dizayn",darkLavender:"To‘q",pink:"Pushti",blue:"Ko‘k",profileType:"Profil",notSelected:"Tanlanmagan",woman:"Ayol",man:"Erkak",localOnly:"Demo ma’lumotlari faqat ushbu brauzerda saqlanadi. Brauzer ma’lumotlari tozalansa, yozuvlar yo‘qolishi mumkin. Boshqalar ko‘rishini istamagan ma’lumotni saqlamang.",clearData:"NOVA ma’lumotlarini o‘chirish",home:"Bosh sahifa",appointmentsShort:"Shifokor",diaryShort:"Kundalik",aiShort:"AI",profileShort:"Profil",setupTitle:"NOVA’ga xush kelibsiz",setupText:"Dizaynni tanlang. Bu faqat ko‘rinishni o‘zgartiradi.",continue:"Davom etish",none:"Hozircha yozuv yo‘q",deleted:"O‘chirish",saved:"Saqlandi",nextApprox:"Taxminiy keyingi sana",questionCopied:"Savol tayyorlandi. Uni nusxalab, ishonchli katta yoki shifokor bilan muhokama qiling.",confirmClear:"Ushbu qurilmadagi barcha NOVA ma’lumotlari o‘chirilsinmi?"
+ }
+};
+const $ = id => document.getElementById(id);
+const read = key => {try{return JSON.parse(localStorage.getItem("nova_"+key)||"[]")}catch{return []}};
+const write = (key,val) => localStorage.setItem("nova_"+key,JSON.stringify(val));
+let lang = localStorage.getItem("nova_lang") || "ru";
+let profile = localStorage.getItem("nova_profile") || "";
+function t(key){return (translations[lang]&&translations[lang][key])||translations.ru[key]||key}
+function applyLanguage(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(translations[lang][k])el.textContent=translations[lang][k]});
+ $("language").value=lang;
+}
+function setTheme(theme){document.body.dataset.theme=theme;localStorage.setItem("nova_theme",theme)}
+function changeProfile(value){profile=value;localStorage.setItem("nova_profile",value);setTheme(value==="woman"?"woman":value==="man"?"man":"default");$("cycleTile").style.display=value==="woman"?"flex":"none"}
+function chooseProfile(value,button){document.querySelectorAll("#welcomeModal .choice button").forEach(b=>b.classList.remove("selected"));if(button)button.classList.add("selected");changeProfile(value)}
+function closeWelcome(){$("welcomeModal").classList.remove("show")}
+function openPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const target=$(id);if(target)target.classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id==="appointments")renderAppointments();if(id==="medicines")renderMedicines();if(id==="diary")renderDiary();if(id==="pets")renderPets();if(id==="checkups")renderCheckups();if(id==="cycle")renderCycle();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function addItem(key,item){const arr=read(key);arr.unshift({...item,id:Date.now()});write(key,arr)}
+function removeItem(key,id){write(key,read(key).filter(x=>x.id!==id));renderAll()}
+function itemHtml(title,sub,key,id){return `<div class="list-item"><div><strong>${escapeHtml(title)}</strong><small>${escapeHtml(sub||"")}</small></div><button class="btn secondary" onclick="removeItem('${key}',${id})">${t("deleted")}</button></div>`}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderList(el,items,mapper){$(el).innerHTML=items.length?items.map(mapper).join(""):`<div class="empty">${t("none")}</div>`}
+function saveAppointment(){const specialty=$("apptSpecialty").value,date=$("apptDate").value,comment=$("apptComment").value.trim();if(!date){alert("Выбери дату");return}addItem("appointments",{specialty,date,comment});$("apptComment").value="";renderAppointments();alert(t("saved"))}
+function renderAppointments(){renderList("appointmentsList",read("appointments"),x=>itemHtml(x.specialty,x.date+(x.comment?" • "+x.comment:""),"appointments",x.id))}
+function saveMedicine(){const name=$("medName").value.trim(),time=$("medTime").value,note=$("medNote").value.trim();if(!name||!time){alert("Заполни название и время");return}addItem("medicines",{name,time,note});$("medName").value="";$("medNote").value="";renderMedicines();alert(t("saved"))}
+function renderMedicines(){renderList("medicinesList",read("medicines"),x=>itemHtml(x.name,x.time+(x.note?" • "+x.note:""),"medicines",x.id))}
+function saveDiary(){const date=$("diaryDate").value||new Date().toISOString().slice(0,10),mood=$("diaryMood").value,note=$("diaryText").value.trim();if(!note){alert("Добавь заметку");return}addItem("diary",{date,mood,note});$("diaryText").value="";renderDiary();alert(t("saved"))}
+function renderDiary(){renderList("diaryList",read("diary"),x=>itemHtml(x.date+" • "+x.mood,x.note,"diary",x.id))}
+function savePet(){const name=$("petName").value.trim(),type=$("petType").value,info=$("petInfo").value.trim();if(!name){alert("Введи кличку");return}addItem("pets",{name,type,info});$("petName").value="";$("petInfo").value="";renderPets()}
+function renderPets(){renderList("petsList",read("pets"),x=>itemHtml(x.name+" • "+x.type,x.info,"pets",x.id))}
+function saveCheckup(){const name=$("checkName").value.trim(),date=$("checkDate").value;if(!name||!date){alert("Заполни название и дату");return}addItem("checkups",{name,date});$("checkName").value="";renderCheckups()}
+function renderCheckups(){renderList("checkupsList",read("checkups"),x=>itemHtml(x.name,x.date,"checkups",x.id))}
+function searchDoctors(){const s=$("doctorSpecialty").value;openMaps(s+" врач Ташкент")}
+function openMaps(query){window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(query)," _blank")}
+function prepareQuestion(){const q=$("aiQuestion").value.trim();if(!q){alert("Напиши вопрос");return}const result=$("aiResult");result.style.display="block";result.textContent=t("questionCopied")+" Вопрос: "+q}
+function saveCycle(){const date=$("periodDate").value,len=Number($("cycleLength").value);if(!date||len<20||len>45){alert("Проверь дату и длину цикла (20–45 дней)");return}localStorage.setItem("nova_cycle",JSON.stringify({date,len}));renderCycle();alert(t("saved"))}
+function renderCycle(){const c=JSON.parse(localStorage.getItem("nova_cycle")||"null");if(!c){$("cycleResult").textContent=t("none");return}const d=new Date(c.date+"T12:00:00");d.setDate(d.getDate()+c.len);$("periodDate").value=c.date;$("cycleLength").value=c.len;$("cycleResult").textContent=t("nextApprox")+": "+d.toLocaleDateString(lang==="en"?"en-US":lang==="uz"?"uz-UZ":"ru-RU")}
+function clearAll(){if(!confirm(t("confirmClear")))return;Object.keys(localStorage).filter(k=>k.startsWith("nova_")).forEach(k=>localStorage.removeItem(k));location.reload()}
+function renderAll(){renderAppointments();renderMedicines();renderDiary();renderPets();renderCheckups()}
+$("language").addEventListener("change",e=>{lang=e.target.value;localStorage.setItem("nova_lang",lang);applyLanguage()});
+$("profileType").value=profile||"none";
+setTheme(localStorage.getItem("nova_theme")||"default");
+if(profile){changeProfile(profile)}else{$("welcomeModal").classList.add("show")}
+applyLanguage();renderAll();
+$("diaryDate").value=new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
