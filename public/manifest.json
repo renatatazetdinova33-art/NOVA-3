@@ -1,0 +1,11 @@
+{
+  "name": "NOVA 4.0",
+  "short_name": "NOVA",
+  "description": "Health and pet care companion",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f4ff",
+  "theme_color": "#7665d8",
+  "icons": []
+}
